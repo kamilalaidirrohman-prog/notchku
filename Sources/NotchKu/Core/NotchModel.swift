@@ -120,20 +120,38 @@ final class NotchModel: ObservableObject {
     }
 
     /// Satu-satunya jalan sayap ditutup: semua isi sayap dibersihin dalam satu animasi,
-    /// lalu giliran yang tadi nunggu sayap sholat (chat WhatsApp / peringatan) ditampilin.
+    /// lalu giliran yang tadi nunggu (chat WhatsApp, terus peringatan) ditampilin satu-satu.
+    /// Nggak ada yang nunggu tapi alarm lagi ditunda → hitung mundurnya balik lagi.
     private func finishPeek() {
-        let wa = pendingWhatsApp, a = pendingAlert
-        pendingWhatsApp = nil; pendingAlert = nil
+        let wa = pendingWhatsApp, a = wa == nil ? pendingAlert : nil
+        pendingWhatsApp = nil
+        if wa == nil { pendingAlert = nil }
         withAnimation(Self.closeSpring) {
             peeking = false
             alert = nil; whatsapp = nil; whatsappHover = false
             todoPeek = false; eventIcon = nil
             prayer = nil; prayerHover = false
         }
-        guard wa != nil || a != nil else { return }
+        guard wa != nil || a != nil || alarms.snoozedUntil != nil else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
-            if let wa { self?.showWhatsApp(wa) } else if let a { self?.showAlert(a) }
+            if let wa { self?.showWhatsApp(wa) } else if let a { self?.showAlert(a) } else { self?.showSnooze() }
         }
+    }
+
+    /// Hitung mundur alarm yang ditunda: prioritas paling rendah, cuma tampil pas sayapnya kosong.
+    private func showSnooze() {
+        guard !isExpanded, !peeking, ringing == nil, let until = alarms.snoozedUntil else { return }
+        let left = until.timeIntervalSinceNow
+        guard left > 1 else { return }
+        withAnimation(Self.openSpring) { alert = .alarmSnoozed(until) }
+        peek(for: left - 1)
+    }
+
+    /// Sayapnya lagi dipakai hitung mundur tunda? Kosongin biar yang baru dapet giliran & durasinya sendiri.
+    private func yieldSnooze() {
+        guard case .alarmSnoozed = alert else { return }
+        alert = nil
+        peekUntil = .distantPast
     }
 
     /// Kursor lagi di atas sayap/kartunya: ngintip ditahan sampai kursor pergi.
@@ -200,10 +218,13 @@ final class NotchModel: ObservableObject {
             guard let self else { return }
             // Sayap nampilin hitung mundur selama ditunda (abis notch selesai nutup).
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
-                guard !self.isExpanded, self.alarms.snoozedUntil == until else { return }
-                withAnimation(Self.openSpring) { self.alert = .alarmSnoozed(until) }
-                self.peek(for: max(until.timeIntervalSinceNow - 1, 1))
+                guard self.alarms.snoozedUntil == until else { return }
+                self.showSnooze()
             }
+        }
+        alarms.onSnoozeCancelled = { [weak self] in
+            guard let self, case .alarmSnoozed = self.alert else { return }
+            self.endPeek()
         }
         alarms.onMissed = { [weak self] t in self?.showAlert(.alarmMissed(t)) }
     }
@@ -217,7 +238,8 @@ final class NotchModel: ObservableObject {
     private func showAlert(_ a: SystemAlert) {
         // Notch kebuka: info udah kelihatan di halaman Sistem, nggak perlu ngintip.
         guard !isExpanded else { return }
-        if prayer != nil { pendingAlert = a; return } // nunggu sayap sholat selesai
+        if prayer != nil || whatsapp != nil { pendingAlert = a; return } // nunggu sayap yang lagi tampil
+        yieldSnooze()
         withAnimation(Self.openSpring) { alert = a }
         switch a {
         case .offline, .noInternet: robot.react(.worried, for: 4)
@@ -241,7 +263,8 @@ final class NotchModel: ObservableObject {
     /// Ada chat WhatsApp baru: sayap kiri nampilin jumlahnya selama ngintip.
     private func showWhatsApp(_ count: Int) {
         guard !isExpanded, ringing == nil else { return }
-        if prayer != nil { pendingWhatsApp = count; return } // nunggu sayap sholat selesai
+        yieldSnooze()
+        if prayer != nil || alert != nil { pendingWhatsApp = count; return } // nunggu sayap yang lagi tampil
         withAnimation(Self.openSpring) { whatsapp = count; todoPeek = false; eventIcon = nil }
         peek(for: 4)
     }
@@ -422,6 +445,7 @@ final class NotchModel: ObservableObject {
     }
 
     func expand() {
+        pendingAlert = nil; pendingWhatsApp = nil // notch dibuka: yang ngantre udah basi pas nanti ditutup
         // Tiap kebuka selalu mulai dari halaman 1 (tanggal & clipboard), bukan halaman terakhir.
         // Diset tanpa animasi pas isinya masih tersembunyi, jadi nggak kelihatan loncat.
         var instant = Transaction()
@@ -450,6 +474,7 @@ final class NotchModel: ObservableObject {
                 instant.disablesAnimations = true
                 withTransaction(instant) { self.page = 0 }
             }
+            self.showSnooze()
             self.remindDueToday()
         }
         if pendingRecap {

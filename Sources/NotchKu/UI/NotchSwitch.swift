@@ -4,6 +4,7 @@ import SwiftUI
 /// padahal NotchKu sengaja nggak pernah ngerebut fokus. Yang ini warnanya selalu jelas.
 struct NotchSwitch: View {
     let isOn: Bool
+    let label: String
     let onChange: (Bool) -> Void
 
     var body: some View {
@@ -22,7 +23,8 @@ struct NotchSwitch: View {
         .animation(Motion.enter, value: isOn)
         .accessibilityElement()
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("Alarm")
+        .accessibilityLabel(label)
         .accessibilityValue(isOn ? "Nyala" : "Mati")
+        .accessibilityAction { onChange(!isOn) }
     }
 }

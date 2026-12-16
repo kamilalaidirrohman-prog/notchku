@@ -33,14 +33,14 @@ struct RobotFace: View {
             mouth
                 .offset(x: robot.look.width * 1.6 * s, y: 5.4 * s + robot.look.height * 0.8 * s)
 
-            if robot.mood == .sleepy { SleepyZs(s: s, paused: !robot.visible).transition(.opacity) }
-            Sparkles(trigger: robot.burst, s: s, color: color)
+            if robot.mood == .sleepy { SleepyZs(s: s, paused: !robot.visible || Motion.reduced).transition(.opacity) }
+            if !Motion.reduced { Sparkles(trigger: robot.burst, s: s, color: color) }
         }
         .frame(width: Self.width(for: height), height: height)
         .foregroundStyle(color)
         .shadow(color: color.opacity(0.85), radius: 2.5 * s)
         .opacity(robot.mood == .sleepy ? 0.6 : 1)
-        .keyframeAnimator(initialValue: CGFloat(0), trigger: robot.bounce) { view, y in
+        .keyframeAnimator(initialValue: CGFloat(0), trigger: Motion.reduced ? 0 : robot.bounce) { view, y in
             view.offset(y: y)
         } keyframes: { _ in
             KeyframeTrack {
@@ -91,7 +91,7 @@ struct RobotFace: View {
         case .sleepy:
             Capsule().frame(width: 7 * s, height: 1.6 * s).offset(y: 1.5 * s)
         case .dizzy:
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !robot.visible)) { t in
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !robot.visible || Motion.reduced)) { t in
                 Image(systemName: "hurricane")
                     .font(.system(size: 7 * s, weight: .bold))
                     .rotationEffect(.degrees(t.date.timeIntervalSinceReferenceDate * 540 * (left ? 1 : -1)))

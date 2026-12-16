@@ -34,7 +34,7 @@ extension AppDelegate: NSMenuDelegate {
         whatsappItem.target = self
         whatsappItem.isHidden = model.whatsappWatcher.hasPermission
         menu.addItem(whatsappItem)
-        let prayerItem = NSMenuItem(title: "Lokasi jadwal sholat", action: nil, keyEquivalent: "")
+        let prayerItem = NSMenuItem(title: "Jadwal sholat", action: nil, keyEquivalent: "")
         prayerMenu = NSMenu()
         prayerItem.submenu = prayerMenu
         menu.addItem(prayerItem)
@@ -56,7 +56,8 @@ extension AppDelegate: NSMenuDelegate {
     func refreshPrayerMenu() {
         let loc = model.prayerLocation
         prayerMenu.removeAllItems()
-        let status = NSMenuItem(title: loc.placeName.map { "Sekarang: \($0)" } ?? "Lokasi belum diketahui",
+        let status = NSMenuItem(title: loc.isOff ? "Jadwal sholat dimatikan"
+                                : loc.placeName.map { "Sekarang: \($0)" } ?? "Lokasi belum diketahui",
                                 action: nil, keyEquivalent: "")
         status.isEnabled = false
         prayerMenu.addItem(status)
@@ -66,6 +67,11 @@ extension AppDelegate: NSMenuDelegate {
         auto.state = loc.isAuto ? .on : .off
         auto.target = self
         prayerMenu.addItem(auto)
+        let off = NSMenuItem(title: "Matikan jadwal sholat", action: #selector(choosePrayerPlace(_:)), keyEquivalent: "")
+        off.representedObject = PrayerLocation.off
+        off.state = loc.isOff ? .on : .off
+        off.target = self
+        prayerMenu.addItem(off)
         prayerMenu.addItem(.separator())
         for city in PrayerLocation.cities {
             let item = NSMenuItem(title: city.name, action: #selector(choosePrayerPlace(_:)), keyEquivalent: "")

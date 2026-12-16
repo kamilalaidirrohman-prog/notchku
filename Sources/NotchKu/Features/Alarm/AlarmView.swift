@@ -134,7 +134,7 @@ private struct AlarmRow: View {
                 .help("Hapus alarm")
                 .transition(.opacity)
             }
-            NotchSwitch(isOn: alarm.enabled) { on in
+            NotchSwitch(isOn: alarm.enabled, label: "Alarm \(alarm.timeText) \(alarm.displayLabel)") { on in
                 withAnimation(.smooth(duration: 0.2)) { store.setEnabled(alarm, on) }
             }
             .help(alarm.enabled ? "Matikan alarm" : "Nyalakan alarm")
@@ -147,6 +147,9 @@ private struct AlarmRow: View {
         .onHover { h in withAnimation(Motion.hover) { hovering = h } }
         .onTapGesture { onEdit() }
         .help("Klik buat edit")
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Edit", onEdit)
+        .accessibilityAction(named: "Hapus") { store.remove(alarm) }
         .contextMenu {
             Button("Edit") { onEdit() }
             Button(alarm.enabled ? "Matikan" : "Nyalakan") { store.setEnabled(alarm, !alarm.enabled) }

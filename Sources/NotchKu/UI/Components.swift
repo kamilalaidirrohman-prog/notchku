@@ -73,6 +73,14 @@ enum Ink {
 
 /// Satu bahasa gerak buat isi notch: masuk melambat, tanpa mantul.
 enum Motion {
+    /// Pengaturan macOS › Aksesibilitas › Kurangi Gerakan: semua perubahan langsung jadi, tanpa animasi.
+    static var reduced: Bool {
+        #if DEBUG || NOTCHKU_BENCH
+        if ProcessInfo.processInfo.environment["NOTCHKU_REDUCEMOTION"] == "1" { return true }
+        #endif
+        return NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
     static let hover = Animation.easeOut(duration: 0.15)
     static let enter = Animation.easeOut(duration: 0.2)
     static let change = Animation.smooth(duration: 0.3)

@@ -36,7 +36,7 @@ struct TodayColumn: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 0) {
                         if calendar.status == .notDetermined { CalendarAccessRow(store: calendar) }
-                        ForEach(events, id: \.calendarItemIdentifier) { EventRow(event: $0, now: now) }
+                        ForEach(events, id: \.occurrenceID) { EventRow(event: $0, now: now) }
                         ForEach(tasks) { item in
                             TodoRow(item: item, store: todos, overdue: item.day < day && !item.done)
                                 .transition(.opacity)
@@ -196,6 +196,7 @@ struct DayChip: View {
         .buttonStyle(.plain)
         .onHover { h in withAnimation(Motion.hover) { hovering = h } }
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityValue(hasTasks ? "Masih ada tugas" : "")
     }
 }
 

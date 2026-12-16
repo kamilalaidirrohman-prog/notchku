@@ -62,7 +62,7 @@ struct SystemPage: View {
             Text([system.interfaceName, system.localIP].compactMap { $0 }.joined(separator: " · "))
                 .textSelection(.enabled)
         }
-        .help("Latensi = waktu nyambung ke 1.1.1.1 (DNS publik Cloudflare)")
+        .help("Latensi = waktu nyambung ke 1.1.1.1 (Cloudflare), atau captive.apple.com kalau diblokir")
     }
 
     private var diskCard: some View {

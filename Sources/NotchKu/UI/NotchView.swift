@@ -161,6 +161,12 @@ struct NotchView: View {
         .offset(x: open ? 0 : model.wingShift)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .preferredColorScheme(.dark)
+        .symbolEffectsRemoved(Motion.reduced)
+        .transaction { t in
+            guard Motion.reduced else { return }
+            t.animation = nil
+            t.disablesAnimations = true
+        }
     }
 }
 

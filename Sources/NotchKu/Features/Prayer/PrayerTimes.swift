@@ -24,6 +24,8 @@ enum PrayerTimes {
         let c = cal.dateComponents([.year, .month, .day], from: day)
         let noon = day.addingTimeInterval(12 * 3600)
         let tz = Double(timeZone.secondsFromGMT(for: noon)) / 3600
+        // Hari pergantian jam musim (DST): selisih zona tengah malam ≠ siang, jamnya bakal geser 1 jam.
+        let base = day.addingTimeInterval(Double(timeZone.secondsFromGMT(for: day)) - tz * 3600)
         let jd = julianDay(year: c.year!, month: c.month!, day: c.day!) - longitude / (15 * 24)
 
         // Dua putaran: tebakan kasar dulu, lalu dihitung ulang pakai hasilnya biar lebih tepat.
@@ -42,7 +44,7 @@ enum PrayerTimes {
             guard hours.isFinite else { return nil } // lintang ekstrem: matahari nggak sampai sudut itu
             let local = hours + tz - longitude / 15 + ihtiyatMinutes / 60
             let seconds = (local * 3600 / 60).rounded(.up) * 60
-            return Prayer(name: name, time: day.addingTimeInterval(seconds))
+            return Prayer(name: name, time: base.addingTimeInterval(seconds))
         }
     }
 

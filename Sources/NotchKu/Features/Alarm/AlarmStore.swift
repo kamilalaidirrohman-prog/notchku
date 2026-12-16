@@ -14,6 +14,7 @@ final class AlarmStore: ObservableObject {
     var onStop: (() -> Void)?
     var onMissed: ((String) -> Void)?
     var onSnooze: ((Date) -> Void)?
+    var onSnoozeCancelled: (() -> Void)?
 
     static let snoozeMinutes = 5
     /// Telat lebih dari ini (mis. Mac abis sleep) = dianggap kelewat, nggak dibunyiin.
@@ -135,12 +136,12 @@ final class AlarmStore: ObservableObject {
         var due: [Alarm] = []
         var late: [Alarm] = []
         for a in alarms {
-            guard let fire = scheduled[a.id] ?? nil, fire <= now.addingTimeInterval(0.5) else { continue }
+            guard let fire = scheduled[a.id] ?? nil, fire <= now else { continue }
             if now.timeIntervalSince(fire) <= Self.lateTolerance { due.append(a) } else { late.append(a) }
             scheduled[a.id] = nil
             finishOccurrence(of: a)
         }
-        if let until = snoozedUntil, until <= now.addingTimeInterval(0.5) {
+        if let until = snoozedUntil, until <= now {
             snoozedUntil = nil
             if let r = snoozedRing { ring(r); snoozedRing = nil }
         }
@@ -166,11 +167,8 @@ final class AlarmStore: ObservableObject {
     // MARK: Bunyi
 
     private func ring(_ r: AlarmRing) {
-        if var current = ringing {
-            // Udah ada yang bunyi: gabungin aja labelnya.
-            current.alarmIDs += r.alarmIDs
-            current.label += " · " + r.label
-            ringing = current
+        if let current = ringing {
+            ringing = current.merged(with: r) // udah ada yang bunyi: gabungin aja labelnya
             return
         }
         ringing = r
@@ -218,7 +216,8 @@ final class AlarmStore: ObservableObject {
     func snooze() {
         guard let r = ringing else { return }
         let until = Date().addingTimeInterval(TimeInterval(Self.snoozeMinutes * 60))
-        snoozedRing = r
+        // Masih ada alarm lain yang ditunda: digabung, jangan ketimpa (dulu yang pertama ilang).
+        snoozedRing = snoozedRing?.merged(with: r) ?? r
         snoozedUntil = until
         autoStop?.cancel()
         stopSound()
@@ -232,9 +231,19 @@ final class AlarmStore: ObservableObject {
         snoozedUntil = nil
         snoozedRing = nil
         armTimer()
+        onSnoozeCancelled?()
     }
 
     #if DEBUG || NOTCHKU_BENCH
+    /// Tes: langsung ke keadaan "lagi ditunda" tanpa bunyi.
+    func debugSnooze(for secs: Double) {
+        snoozedRing = AlarmRing(alarmIDs: [], time: "07.00", label: "Tes", sound: .glass)
+        let until = Date().addingTimeInterval(secs)
+        snoozedUntil = until
+        armTimer()
+        onSnooze?(until)
+    }
+
     /// Tes: alarm sekali yang bunyi `secs` detik lagi; opsional otomatis ditunda.
     func debugRing(in secs: Double, snoozeAfter: Double?) {
         let fire = Date().addingTimeInterval(secs)

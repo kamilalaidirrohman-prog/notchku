@@ -41,7 +41,7 @@ Semuanya opsional. Kalau ditolak, cuma fitur itu yang mati.
 | Izin | Dipakai buat |
 |---|---|
 | Kalender | Nampilin agenda |
-| Lokasi | Ngitung jadwal sholat. Bisa diganti pilih kota dari menu bar |
+| Lokasi | Ngitung jadwal sholat. Bisa pilih kota atau dimatiin dari menu bar |
 | Aksesibilitas | Baca jumlah dan nama chat WhatsApp yang belum dibaca |
 
 ## Privasi
@@ -50,7 +50,7 @@ Semuanya opsional. Kalau ditolak, cuma fitur itu yang mati.
 - Riwayat clipboard disimpan **tanpa enkripsi**, cuma bisa dibaca akun Mac lu, dan nggak ikut Time Machine. Salinan dari pengelola password yang umum dilewati. Riwayatnya bisa dihapus kapan aja dari tombol **Hapus**.
 - Lokasi dibulatkan ke sekitar 1 km sebelum disimpan di pengaturan app, dan cuma dipakai buat ngitung jadwal sholat.
 - Isi pesan WhatsApp nggak pernah ditampilin atau disimpan.
-- Satu-satunya koneksi internet dari app ini adalah tes latensi ke `1.1.1.1` (Cloudflare) di tab Sistem. Nggak ada data yang dikirim.
+- Satu-satunya koneksi internet dari app ini adalah cek koneksi ke `1.1.1.1` (Cloudflare), atau `captive.apple.com` (Apple) kalau yang pertama diblokir. Jalannya sekitar semenit sekali di belakang layar dan tiap beberapa detik pas tab Sistem kebuka. App cuma buka sambungan, nggak ngirim data.
 
 ## Batasannya
 

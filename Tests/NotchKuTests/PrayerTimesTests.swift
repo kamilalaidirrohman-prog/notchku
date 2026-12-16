@@ -34,6 +34,13 @@ struct PrayerTimesTests {
         #expect(zip(t, t.dropFirst()).allSatisfy { $0.time < $1.time })
     }
 
+    /// New York 8 Mar 2026: jam dimajukan jam 02.00. Dzuhur tetap ±13.07 waktu musim panas, bukan 14.07.
+    @Test func hariGantiJamMusimNggakGeserSatuJam() {
+        let tz = TimeZone(identifier: "America/New_York")!
+        let t = PrayerTimes.times(on: day(2026, 3, 8, tz), latitude: 40.71, longitude: -74.01, timeZone: tz)
+        #expect(abs(hm(t[1], tz) - (13 * 60 + 9)) <= 3, "Dzuhur \(hm(t[1], tz) / 60).\(hm(t[1], tz) % 60)")
+    }
+
     @Test func namaKotaCumaKalauMemangDekat() {
         #expect(PrayerLocation.nearestCity(lat: -6.2, lon: 106.8) == "Jakarta")
         #expect(PrayerLocation.nearestCity(lat: 51.5, lon: -0.1) == nil) // London: jangan dikira Banda Aceh

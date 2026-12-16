@@ -11,6 +11,15 @@ struct AlarmTests {
         cal.date(from: DateComponents(year: y, month: mo, day: d, hour: h, minute: m))!
     }
 
+    /// Nunda alarm kedua pas yang pertama masih ditunda: dua-duanya harus tetap bunyi lagi.
+    @Test func duaAlarmDitundaDigabung() {
+        let a = AlarmRing(alarmIDs: [UUID()], time: "07.00", label: "Subuh", sound: .glass)
+        let b = AlarmRing(alarmIDs: [UUID()], time: "07.03", label: "Kuliah", sound: .ping)
+        let m = a.merged(with: b)
+        #expect(m.alarmIDs == a.alarmIDs + b.alarmIDs)
+        #expect(m.label == "Subuh · Kuliah")
+    }
+
     @Test func senJumLewatiAkhirPekan() {
         let a = Alarm(hour: 7, minute: 0, days: [2, 3, 4, 5, 6])
         // Jumat 4 Des 2026 jam 08.00 → Senin 7 Des 07.00

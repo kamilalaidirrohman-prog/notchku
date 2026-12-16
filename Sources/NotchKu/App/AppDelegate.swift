@@ -8,6 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var collapseWork: DispatchWorkItem?
     /// Habis ditutup karena pindah window: hover baru aktif lagi setelah kursor keluar dari notch.
     private var waitForExit = false
+    /// Dibuka dari menu bar: kursornya masih di menu, jadi jangan ditutup sampai kursor sempat masuk notch.
+    private var waitForEnter = false
 
     // Deteksi file yang lagi diseret di mana aja.
     let dragPasteboard = NSPasteboard(name: .drag)
@@ -42,7 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         watchMouse()
         observeSystemEvents()
         connectAlarmToPanel()
-        model.calendar.requestAccess()
+        model.calendar.reload(for: model.selectedDay) // izinnya diminta dari notch ("Izinkan Kalender")
         registerLoginItemOnFirstRun()
 
         #if DEBUG || NOTCHKU_BENCH
@@ -64,7 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         monitor([.mouseMoved, .leftMouseDragged]) { [weak self] in self?.updateHover() }
         // Cek file yang diseret cuma selama tombol mouse ditekan (bukan terus-terusan tiap 50 ms).
         idleDragCount = dragPasteboard.changeCount
-        monitor(.leftMouseDown) { [weak self] in self?.startDragPolling() }
+        monitor(.leftMouseDown) { [weak self] in
+            self?.startDragPolling()
+            self?.waitForEnter = false // klik di tempat lain: notch yang dibuka dari menu boleh nutup lagi
+        }
         // Swipe dua jari ke samping di atas notch → pindah halaman (cuma di notch, jadi lokal aja).
         if let s = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel, handler: { [weak self] e in
             guard let self else { return e }
@@ -155,6 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func openNotch() {
         model.expand()
         panel.ignoresMouseEvents = false
+        waitForEnter = true
     }
 
     // MARK: - Panel
@@ -182,12 +188,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func screenChanged() { layout() }
 
     /// Layar yang punya notch; kalau tidak ada (monitor eksternal), pakai layar utama.
-    private var targetScreen: NSScreen {
-        NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.main ?? NSScreen.screens[0]
+    /// nil sebentar pas semua layar lepas (mis. tutup Mac sambil cabut monitor).
+    private var targetScreen: NSScreen? {
+        NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.main
     }
 
     private func layout() {
-        let s = targetScreen
+        guard let s = targetScreen else { return } // layar muncul lagi → screenChanged manggil ini lagi
         let hasNotch = s.safeAreaInsets.top > 0
         let notchH = hasNotch ? s.safeAreaInsets.top : 32
         var notchW: CGFloat = 200
@@ -279,11 +286,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             waitForExit = false
         }
         if inside {
+            waitForEnter = false
             collapseWork?.cancel()
             collapseWork = nil
             if !model.isExpanded { model.expand() }
             panel.ignoresMouseEvents = false
-        } else if model.isExpanded, collapseWork == nil {
+        } else if model.isExpanded, !waitForEnter, collapseWork == nil {
             scheduleCollapse(after: 0.1)
         }
     }
@@ -304,6 +312,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func closeNotch() {
+        waitForEnter = false
         collapseWork?.cancel()
         collapseWork = nil
         model.collapse()

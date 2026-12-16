@@ -292,6 +292,10 @@ struct ShelfItem: View {
         .onDrag { NSItemProvider(contentsOf: url) ?? NSItemProvider() }
         .onTapGesture(count: 2) { NSWorkspace.shared.open(url) }
         .onTapGesture(count: 1) { onSelect() } // klik = pilih, ⌘/⇧-klik = pilih banyak
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(url.lastPathComponent)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { onSelect() }
         .contextMenu {
             Button("Buka") { NSWorkspace.shared.open(url) }
             Button("Tampilkan di Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }

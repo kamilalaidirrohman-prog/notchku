@@ -43,6 +43,19 @@ extension AppDelegate {
         if let secs = env["NOTCHKU_ALARMTEST"].flatMap(Double.init) {
             model.alarms.debugRing(in: secs, snoozeAfter: env["NOTCHKU_ALARMSNOOZE"].flatMap(Double.init))
         }
+        // NOTCHKU_MOUSEMOVE=detik → kabar "mouse gerak" buatan (kursor aslinya nggak digeser).
+        if let secs = env["NOTCHKU_MOUSEMOVE"].flatMap(Double.init) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + secs) {
+                if let e = NSEvent.mouseEvent(with: .mouseMoved, location: .zero, modifierFlags: [], timestamp: 0,
+                                              windowNumber: self.panel.windowNumber, context: nil,
+                                              eventNumber: 0, clickCount: 0, pressure: 0) { NSApp.postEvent(e, atStart: false) }
+            }
+        }
+        // NOTCHKU_SNOOZE=detik → alarm ditunda sekian detik; NOTCHKU_SNOOZECANCEL=detik → tundanya dibatalin.
+        if let secs = env["NOTCHKU_SNOOZE"].flatMap(Double.init) { model.alarms.debugSnooze(for: secs) }
+        if let secs = env["NOTCHKU_SNOOZECANCEL"].flatMap(Double.init) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + secs) { self.model.alarms.cancelSnooze() }
+        }
         if let r = env["NOTCHKU_RECAP"] {
             let n = Int(env["NOTCHKU_RECAP_N"] ?? "") ?? 3
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {

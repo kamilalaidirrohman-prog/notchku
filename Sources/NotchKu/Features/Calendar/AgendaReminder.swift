@@ -1,6 +1,11 @@
 import Foundation
 import EventKit
 
+extension EKEvent {
+    /// Agenda berulang punya id sama di tiap kejadian, jadi dibedain pakai jam mulainya.
+    var occurrenceID: String { "\(calendarItemIdentifier)@\(startDate.timeIntervalSince1970)" }
+}
+
 /// Ngingetin agenda kalender yang sebentar lagi mulai: sekali pas tinggal ≤ 1 jam,
 /// sekali lagi pas tinggal ≤ 5 menit. Dicek tiap menit (EventKit dibaca di belakang layar).
 final class AgendaReminder {
@@ -51,7 +56,7 @@ final class AgendaReminder {
             let end = now.addingTimeInterval(Double(Self.earlyMinutes + 1) * 60)
             let upcoming = store.events(matching: store.predicateForEvents(withStart: now, end: end, calendars: nil))
                 .filter { !$0.isAllDay && $0.startDate > now }
-                .map { Upcoming(key: "\($0.eventIdentifier ?? "")@\($0.startDate.timeIntervalSince1970)",
+                .map { Upcoming(key: $0.occurrenceID,
                                 title: $0.title ?? "Agenda", start: $0.startDate) }
             DispatchQueue.main.async { self?.remind(from: upcoming, now: now) }
         }

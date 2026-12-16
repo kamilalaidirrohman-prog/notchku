@@ -120,7 +120,7 @@ final class Robot: ObservableObject {
         let idleFor = Date().timeIntervalSince(lastActivity)
         if mood == .sleepy {
             if look != .zero { withAnimation(.easeInOut(duration: 0.6)) { look = .zero } }
-        } else if idleFor > 4, Date().timeIntervalSince(lastGlance) > .random(in: 2.5...5) {
+        } else if !Motion.reduced, idleFor > 4, Date().timeIntervalSince(lastGlance) > .random(in: 2.5...5) {
             lastGlance = Date()
             withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) {
                 look = Bool.random() ? .zero

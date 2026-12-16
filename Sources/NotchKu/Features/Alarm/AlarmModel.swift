@@ -103,4 +103,11 @@ struct AlarmRing: Equatable {
     var time: String
     var label: String
     var sound: AlarmSound
+
+    func merged(with other: AlarmRing) -> AlarmRing {
+        var m = self
+        m.alarmIDs += other.alarmIDs
+        m.label += " · " + other.label
+        return m
+    }
 }

@@ -8,6 +8,8 @@ struct ClipboardColumn: View {
     @Environment(\.notchVisible) private var notchVisible
     @State private var searching = false
     @State private var query = ""
+    /// Tombol Hapus diklik sekali: minta klik kedua dulu (riwayatnya nggak bisa dibalikin).
+    @State private var confirmClear = false
     @FocusState private var searchFocused: Bool
 
     var body: some View {
@@ -23,8 +25,15 @@ struct ClipboardColumn: View {
                 if !store.items.isEmpty {
                     IconButton(icon: searching ? "xmark" : "magnifyingglass",
                                help: searching ? "Tutup pencarian" : "Cari di riwayat") { toggleSearch() }
-                    TextButton("Hapus") { withAnimation(Motion.change) { store.clear() } }
-                        .help("Hapus semua riwayat")
+                    TextButton(confirmClear ? "Yakin?" : "Hapus", tint: confirmClear ? bad : Ink.secondary) {
+                        if confirmClear { withAnimation(Motion.change) { store.clear() } }
+                        confirmClear.toggle()
+                    }
+                    .help("Hapus semua riwayat")
+                    .task(id: confirmClear) { // nggak jadi: balik sendiri setelah 3 detik
+                        guard confirmClear, (try? await Task.sleep(for: .seconds(3))) != nil else { return }
+                        confirmClear = false
+                    }
                 }
             }
             if searching {
@@ -123,6 +132,7 @@ struct ClipRow: View {
                 }
                 .buttonStyle(NotchButtonStyle(radius: 6))
                 .help("Hapus dari riwayat")
+                .accessibilityLabel("Hapus dari riwayat")
                 .transition(.opacity)
             }
             if hovering && !copied && item.hasFormat {
@@ -134,6 +144,7 @@ struct ClipRow: View {
                 }
                 .buttonStyle(NotchButtonStyle(radius: 6))
                 .help("Copy dengan format asli")
+                .accessibilityLabel("Copy dengan format asli")
                 .transition(.opacity)
             }
             Button { withAnimation(Motion.enter) { store.copy(item) } } label: {
@@ -145,6 +156,7 @@ struct ClipRow: View {
             }
             .buttonStyle(NotchButtonStyle(rest: 0.08, radius: 6))
             .help(item.kind == .text ? "Copy sebagai teks polos" : "Copy lagi")
+            .accessibilityLabel(copied ? "Udah dicopy" : item.kind == .text ? "Copy sebagai teks polos" : "Copy lagi")
         }
         .padding(.leading, 7).padding(.trailing, 2).padding(.vertical, 2)
         .background(RoundedRectangle(cornerRadius: 7, style: .continuous)

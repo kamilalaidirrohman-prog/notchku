@@ -97,4 +97,11 @@ struct AgendaListTests {
         #expect(CalendarStore.isListed(end: now.addingTimeInterval(60), on: today, now: now), "masih jalan")
         #expect(CalendarStore.isListed(end: yesterday.addingTimeInterval(36_000), on: yesterday, now: now), "hari lain tampil semua")
     }
+
+    /// "Nyala" ikut ngitung waktu Mac tidur (dulu pakai systemUptime yang berhenti pas sleep).
+    @Test func lamaNyalaDihitungSejakRestart() {
+        #expect(SystemStore.duration(12 * 86_400 + 18 * 3600) == "12h 18j")
+        #expect(SystemStore.duration(59) == "0m")
+        #expect(SystemStore.duration(-5) == "0m")
+    }
 }

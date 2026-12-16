@@ -172,8 +172,9 @@ final class SystemStore: ObservableObject {
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.diskBusy = false
-                guard let total = v?.volumeTotalCapacity, total > 0 else { return }
-                let avail = v?.volumeAvailableCapacityForImportantUsage ?? 0
+                // Gagal kebaca ≠ penuh: tanpa angka sisa, jangan sampai muncul peringatan "Sisa 0 GB".
+                guard let total = v?.volumeTotalCapacity, total > 0,
+                      let avail = v?.volumeAvailableCapacityForImportantUsage else { return }
                 if Int64(total) != self.diskTotal { self.diskTotal = Int64(total) }
                 // Perubahan < 100 MB nggak usah bikin tampilan gambar ulang.
                 if abs(avail - self.diskAvailable) > 100_000_000 || self.diskAvailable == 0 {
@@ -239,20 +240,39 @@ final class SystemStore: ObservableObject {
         lastNet = (rx, tx, now)
     }
 
-    /// Latensi = waktu buka koneksi TCP ke 1.1.1.1:443 (DNS publik Cloudflare). Nggak kirim data apa pun.
+    /// Cloudflare dulu; kalau jaringannya ngeblokir 1.1.1.1 (kantor/kampus), server cek koneksi Apple.
+    private static let probeTargets: [(host: NWEndpoint.Host, port: NWEndpoint.Port)] =
+        [("1.1.1.1", 443), ("captive.apple.com", 80)]
+    /// Yang terakhir berhasil, dicoba duluan.
+    private var probeTarget = 0
+
+    /// Latensi = waktu buka koneksi TCP. Nggak kirim data apa pun.
     private func probeLatency() {
         guard linkUp, !probing else { return }
         probing = true
-        let conn = NWConnection(host: "1.1.1.1", port: 443, using: .tcp)
+        let first = probeTarget, second = 1 - first
+        connect(to: first) { [weak self] ms in
+            guard ms == nil else { self?.probeDone(ms); return }
+            self?.connect(to: second) { ms in
+                if ms != nil { self?.probeTarget = second }
+                self?.probeDone(ms)
+            }
+        }
+    }
+
+    /// Hasilnya (ms, atau nil kalau gagal / lewat 3 detik) dikabarin sekali di antrean utama.
+    private func connect(to index: Int, _ done: @escaping (Int?) -> Void) {
+        let target = Self.probeTargets[index]
+        let conn = NWConnection(host: target.host, port: target.port, using: .tcp)
         let start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         var finished = false
-        let finish: (Int?) -> Void = { [weak self] ms in
+        let finish: (Int?) -> Void = { ms in
             DispatchQueue.main.async {
                 guard !finished else { return }
                 finished = true
                 conn.stateUpdateHandler = nil // lepas referensi biar koneksinya beneran dibuang
                 conn.cancel()
-                self?.probeDone(ms)
+                done(ms)
             }
         }
         conn.stateUpdateHandler = { state in
@@ -348,8 +368,16 @@ final class SystemStore: ObservableObject {
         (Double(b) / 1_073_741_824).formatted(.number.precision(.fractionLength(1)).locale(idLocale))
     }
 
+    /// Sejak terakhir restart. `systemUptime` nggak dipakai karena berhenti pas Mac sleep.
     static func uptime() -> String {
-        let s = Int(ProcessInfo.processInfo.systemUptime)
+        var boot = timeval()
+        var size = MemoryLayout<timeval>.size
+        guard sysctlbyname("kern.boottime", &boot, &size, nil, 0) == 0 else { return "—" }
+        return duration(Int(Date().timeIntervalSince1970) - boot.tv_sec)
+    }
+
+    static func duration(_ secs: Int) -> String {
+        let s = max(secs, 0)
         let d = s / 86_400, h = (s % 86_400) / 3600, m = (s % 3600) / 60
         if d > 0 { return "\(d)h \(h)j" }
         if h > 0 { return "\(h)j \(m)m" }

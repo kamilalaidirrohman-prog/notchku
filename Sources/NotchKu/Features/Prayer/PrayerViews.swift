@@ -183,7 +183,8 @@ struct PrayerList: View {
                 SectionHeader(title: "Jadwal sholat") { Text(model.prayerLocation.placeName ?? "") }
                     .padding(.horizontal, 8)
                 if list.isEmpty {
-                    Empty(text: "Lokasinya belum diketahui.\nPilih lewat klik kanan di notch.")
+                    Empty(text: model.prayerLocation.isOff ? "Jadwal sholat dimatikan"
+                          : "Lokasinya belum diketahui.\nPilih kota dari ikon NotchKu di menu bar.")
                 } else {
                     ForEach(list) { p in
                         let isNext = p.name == next

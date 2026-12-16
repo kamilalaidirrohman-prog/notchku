@@ -31,13 +31,17 @@ final class PrayerLocation: NSObject, CLLocationManagerDelegate {
     private let d = UserDefaults.standard
     private var lastFix = Date.distantPast
 
-    /// "auto" atau nama kota pilihan.
+    /// Pilihan "Matikan jadwal sholat": nggak ada jadwal, pengingat, atau baca lokasi.
+    static let off = "off"
+
+    /// "auto", "off", atau nama kota pilihan.
     private(set) var mode: String {
         get { d.string(forKey: "prayerMode") ?? "auto" }
         set { d.set(newValue, forKey: "prayerMode") }
     }
 
     var coordinate: (lat: Double, lon: Double)? {
+        if isOff { return nil }
         if let city = Self.cities.first(where: { $0.name == mode }) { return (city.lat, city.lon) }
         guard d.object(forKey: "prayerLat") != nil else { return nil }
         return (d.double(forKey: "prayerLat"), d.double(forKey: "prayerLon"))
@@ -51,6 +55,7 @@ final class PrayerLocation: NSObject, CLLocationManagerDelegate {
     }
 
     var isAuto: Bool { mode == "auto" }
+    var isOff: Bool { mode == Self.off }
     var denied: Bool { [.denied, .restricted].contains(manager.authorizationStatus) }
 
     override init() {
