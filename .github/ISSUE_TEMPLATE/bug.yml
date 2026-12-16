@@ -1,0 +1,28 @@
+name: Laporkan masalah
+description: Ada yang rusak atau tampilannya aneh
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Issue ini publik. Tutupi dulu isi clipboard, nama chat, dan data pribadi lain di screenshot."
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Apa yang terjadi?
+      description: Ceritain juga harusnya gimana, dan langkah buat ngulang masalahnya.
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac dan versi macOS
+      placeholder: MacBook Air M2, macOS 15.3
+    validations:
+      required: true
+  - type: input
+    id: versi
+    attributes:
+      label: Versi NotchKu
+      placeholder: 1.0.0
+    validations:
+      required: true

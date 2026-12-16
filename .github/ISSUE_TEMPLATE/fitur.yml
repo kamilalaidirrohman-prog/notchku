@@ -1,0 +1,10 @@
+name: Usul fitur
+description: Ide buat NotchKu
+labels: [enhancement]
+body:
+  - type: textarea
+    id: ide
+    attributes:
+      label: Idenya apa, dan kepakenya pas kapan?
+    validations:
+      required: true

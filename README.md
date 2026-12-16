@@ -11,7 +11,7 @@ Notch MacBook yang kepake: agenda, tugas, clipboard, file, alarm, dan jadwal sho
 ## Isinya
 
 - **Hari ini**: agenda dari Kalender Mac, daftar tugas per hari, dan 50 salinan clipboard terakhir.
-- **Shelf**: seret file ke notch buat ditaruh sebentar, lalu kompres, ubah format gambar, gabung PDF, atau kirim lewat AirDrop.
+- **Shelf**: seret file ke notch buat ditaruh sebentar, lalu kompres atau ubah format gambar, gabung PDF, atau kirim lewat AirDrop.
 - **Alarm**: alarm harian, pengingat cepat, dan jadwal sholat.
 - **Sistem**: CPU, RAM, jaringan, dan disk.
 
@@ -58,15 +58,19 @@ Semuanya opsional. Kalau ditolak, cuma fitur itu yang mati.
 
 ## Build dari kode
 
-Butuh Xcode atau Command Line Tools dengan Swift 5.10 ke atas.
+Butuh Xcode 16 ke atas.
 
 ```bash
 ./build.sh install   # build, pasang ke ~/Applications, lalu buka
 swift test           # jalanin tes
-./build.sh dmg       # bikin installer Intel + Apple Silicon di dist/ (butuh Xcode)
+./build.sh dmg       # bikin installer Intel + Apple Silicon di dist/
 ```
 
 Kalau dipasang lewat `build.sh install`, NotchKu otomatis didaftarin buat kebuka saat login. Bisa dimatiin dari menu bar.
+
+## Lapor masalah
+
+Ada yang rusak atau mau usul fitur? Buka [issue](../../issues/new/choose). Khusus celah keamanan, ikuti [SECURITY.md](SECURITY.md).
 
 ## Lisensi
 

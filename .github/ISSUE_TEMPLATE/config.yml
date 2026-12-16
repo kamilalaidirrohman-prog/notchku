@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Lapor celah keamanan
+    url: https://github.com/kamilalaidirrohman-prog/notchku/security/advisories/new
+    about: Jangan lewat issue publik. Laporan di sini cuma kebaca pengelola.
