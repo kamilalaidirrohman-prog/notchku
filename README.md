@@ -48,6 +48,7 @@ Semuanya opsional. Kalau ditolak, cuma fitur itu yang mati.
 
 - Nggak ada akun, iklan, atau pelacakan. Data lu disimpan di Mac lu, di `~/Library/Application Support/NotchKu`.
 - Riwayat clipboard disimpan **tanpa enkripsi**, cuma bisa dibaca akun Mac lu, dan nggak ikut Time Machine. Salinan dari pengelola password yang umum dilewati. Riwayatnya bisa dihapus kapan aja dari tombol **Hapus**.
+- Lokasi dibulatkan ke sekitar 1 km sebelum disimpan di pengaturan app, dan cuma dipakai buat ngitung jadwal sholat.
 - Isi pesan WhatsApp nggak pernah ditampilin atau disimpan.
 - Satu-satunya koneksi internet dari app ini adalah tes latensi ke `1.1.1.1` (Cloudflare) di tab Sistem. Nggak ada data yang dikirim.
 

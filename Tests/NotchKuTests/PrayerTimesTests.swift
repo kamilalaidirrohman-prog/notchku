@@ -39,6 +39,11 @@ struct PrayerTimesTests {
         #expect(PrayerLocation.nearestCity(lat: 51.5, lon: -0.1) == nil) // London: jangan dikira Banda Aceh
     }
 
+    @Test func lokasiDibulatkanSebelumDisimpan() {
+        #expect(PrayerLocation.coarse(-6.175392) == -6.18)
+        #expect(PrayerLocation.coarse(106.827153) == 106.83)
+    }
+
     @Test func dibulatkanKeMenitPenuh() {
         let t = PrayerTimes.times(on: day(2025, 3, 10, jakarta), latitude: -6.9175, longitude: 107.6191, timeZone: jakarta)
         #expect(t.allSatisfy { Int($0.time.timeIntervalSince1970) % 60 == 0 })

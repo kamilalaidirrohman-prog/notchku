@@ -64,6 +64,9 @@ final class PrayerLocation: NSObject, CLLocationManagerDelegate {
         cities.map { ($0.name, dist($0, lat, lon)) }.min { $0.1 < $1.1 }.flatMap { $0.1 < 9 ? $0.0 : nil }
     }
 
+    /// Dibulatkan ke 0,01° (~1 km) sebelum disimpan: cukup buat jadwal sholat, nggak nunjuk alamat rumah.
+    static func coarse(_ degrees: Double) -> Double { (degrees * 100).rounded() / 100 }
+
     private static func dist(_ c: City, _ lat: Double, _ lon: Double) -> Double {
         let dl = c.lat - lat, dn = (c.lon - lon) * cos(lat * .pi / 180)
         return dl * dl + dn * dn
@@ -95,8 +98,8 @@ final class PrayerLocation: NSObject, CLLocationManagerDelegate {
         guard let c = locations.last?.coordinate else { return }
         lastFix = Date()
         let old = coordinate
-        d.set(c.latitude, forKey: "prayerLat")
-        d.set(c.longitude, forKey: "prayerLon")
+        d.set(Self.coarse(c.latitude), forKey: "prayerLat")
+        d.set(Self.coarse(c.longitude), forKey: "prayerLon")
         // Geser < ~2 km nggak ngubah jadwal; nggak usah ngitung ulang.
         if let old, abs(old.lat - c.latitude) < 0.02, abs(old.lon - c.longitude) < 0.02 { return }
         if isAuto { onChange?() }
