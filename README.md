@@ -1,0 +1,73 @@
+<p align="center"><img src="docs/ikon.png" width="112" alt="Ikon NotchKu"></p>
+
+# NotchKu
+
+Notch MacBook yang kepake: agenda, tugas, clipboard, file, alarm, dan jadwal sholat, semuanya kebuka pas kursor nyentuh notch.
+
+![Tab Hari ini: agenda, tugas, dan clipboard](docs/hari-ini.png)
+
+*NotchKu is a free macOS notch app (agenda, to-dos, clipboard history, file shelf, alarms, prayer times, system stats). The interface is in Indonesian.*
+
+## Isinya
+
+- **Hari ini**: agenda dari Kalender Mac, daftar tugas per hari, dan 50 salinan clipboard terakhir.
+- **Shelf**: seret file ke notch buat ditaruh sebentar, lalu kompres, ubah format gambar, gabung PDF, atau kirim lewat AirDrop.
+- **Alarm**: alarm harian, pengingat cepat, dan jadwal sholat.
+- **Sistem**: CPU, RAM, jaringan, dan disk.
+
+Pas notch ketutup, info pentingnya muncul sebentar di kiri-kanan kamera: agenda yang mau mulai, waktu sholat, sisa tugas, dan jumlah chat WhatsApp yang belum dibaca.
+
+| Shelf | Alarm & sholat | Sistem |
+|---|---|---|
+| ![Shelf](docs/shelf.png) | ![Alarm dan jadwal sholat](docs/alarm.png) | ![Sistem](docs/sistem.png) |
+
+## Cara pasang
+
+Butuh macOS 14 (Sonoma) ke atas.
+
+1. Unduh `NotchKu-….dmg` dari [Releases](../../releases/latest).
+2. Buka filenya, seret **NotchKu** ke folder **Applications**.
+3. Buka NotchKu. macOS bakal nolak karena app ini belum didaftarin ke Apple. Tutup peringatannya.
+4. Buka **System Settings → Privacy & Security**, gulir ke bawah, klik **Open Anyway**, lalu **Open**. Cukup sekali.
+
+Kalau lu lebih percaya hasil build sendiri, lihat [Build dari kode](#build-dari-kode).
+
+Abis kebuka, arahin kursor ke notch. Pengaturannya ada di ikon NotchKu di menu bar, termasuk **Buka saat login**. Di Mac tanpa notch, arahin kursor ke tengah atas layar.
+
+## Izin yang diminta
+
+Semuanya opsional. Kalau ditolak, cuma fitur itu yang mati.
+
+| Izin | Dipakai buat |
+|---|---|
+| Kalender | Nampilin agenda |
+| Lokasi | Ngitung jadwal sholat. Bisa diganti pilih kota dari menu bar |
+| Aksesibilitas | Baca jumlah dan nama chat WhatsApp yang belum dibaca |
+
+## Privasi
+
+- Nggak ada akun, iklan, atau pelacakan. Data lu disimpan di Mac lu, di `~/Library/Application Support/NotchKu`.
+- Riwayat clipboard disimpan **tanpa enkripsi**, cuma bisa dibaca akun Mac lu, dan nggak ikut Time Machine. Salinan dari pengelola password yang umum dilewati. Riwayatnya bisa dihapus kapan aja dari tombol **Hapus**.
+- Isi pesan WhatsApp nggak pernah ditampilin atau disimpan.
+- Satu-satunya koneksi internet dari app ini adalah tes latensi ke `1.1.1.1` (Cloudflare) di tab Sistem. Nggak ada data yang dikirim.
+
+## Batasannya
+
+- Jadwal sholat dihitung pakai sudut Kemenag (Subuh 20°, Isya 18°), jadi paling pas buat Indonesia. Selisihnya bisa 1–2 menit dari jadwal resmi.
+- Update belum otomatis. Unduh versi baru, lalu timpa yang lama.
+
+## Build dari kode
+
+Butuh Xcode atau Command Line Tools dengan Swift 5.10 ke atas.
+
+```bash
+./build.sh install   # build, pasang ke ~/Applications, lalu buka
+swift test           # jalanin tes
+./build.sh dmg       # bikin installer Intel + Apple Silicon di dist/ (butuh Xcode)
+```
+
+Kalau dipasang lewat `build.sh install`, NotchKu otomatis didaftarin buat kebuka saat login. Bisa dimatiin dari menu bar.
+
+## Lisensi
+
+[MIT](LICENSE). NotchKu nggak berafiliasi dengan Apple atau WhatsApp.
