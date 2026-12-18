@@ -4,7 +4,7 @@
 
 Notch MacBook yang kepake: agenda, tugas, clipboard, file, alarm, dan jadwal sholat, semuanya kebuka pas kursor nyentuh notch.
 
-![Tab Hari ini: agenda, tugas, dan clipboard](docs/hari-ini.png)
+![File diseret ke notch, ditaruh di Shelf, lalu dipindah ke folder Kuliah](docs/demo-shelf.gif)
 
 *NotchKu is a free macOS notch app (agenda, to-dos, clipboard history, file shelf, alarms, prayer times, system stats). The interface is in Indonesian.*
 
@@ -17,9 +17,11 @@ Notch MacBook yang kepake: agenda, tugas, clipboard, file, alarm, dan jadwal sho
 
 Pas notch ketutup, info pentingnya muncul sebentar di kiri-kanan kamera: agenda yang mau mulai, waktu sholat, sisa tugas, dan jumlah chat WhatsApp yang belum dibaca.
 
-| Shelf | Alarm & sholat | Sistem |
-|---|---|---|
-| ![Shelf](docs/shelf.png) | ![Alarm dan jadwal sholat](docs/alarm.png) | ![Sistem](docs/sistem.png) |
+| Hari ini | Shelf |
+|---|---|
+| ![Tab Hari ini: agenda, tugas, dan clipboard](docs/hari-ini.png) | ![Shelf](docs/shelf.png) |
+| **Alarm & sholat** | **Sistem** |
+| ![Alarm dan jadwal sholat](docs/alarm.png) | ![Sistem](docs/sistem.png) |
 
 ## Cara pasang
 
