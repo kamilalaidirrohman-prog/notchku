@@ -34,6 +34,12 @@ struct WingReminderTests {
         #expect(AgendaReminder.next(in: list, now: now, shown: ["bentar": 1])?.0.key == "sore")
     }
 
+    @Test func lamaSayapNotifDipersingkat() {
+        #expect(NotchModel.whatsappSeconds == 2.5)
+        #expect(NotchModel.prayerSoonSeconds == 4)
+        #expect(NotchModel.prayerNowSeconds == 10)
+    }
+
     @Test func angkaBadgeWhatsApp() {
         #expect(WhatsAppWatcher.count(fromBadge: nil) == 0)
         #expect(WhatsAppWatcher.count(fromBadge: "") == 0)

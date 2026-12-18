@@ -11,9 +11,9 @@ Notch MacBook yang kepake: agenda, tugas, clipboard, file, alarm, dan jadwal sho
 ## Isinya
 
 - **Hari ini**: agenda dari Kalender Mac, daftar tugas per hari, dan 50 salinan clipboard terakhir.
-- **Shelf**: seret file ke notch buat ditaruh sebentar, lalu kompres atau ubah format gambar, gabung PDF, atau kirim lewat AirDrop.
+- **Shelf**: seret file ke notch buat ditaruh sebentar, lalu kompres atau ubah format gambar, gabung PDF, atau kirim lewat AirDrop. Di sebelahnya ada folder cepat (Downloads, Desktop, atau sampai 4 folder pilihan lu): file terbaru di atas, bisa dicari, diklik buat buka, atau diseret ke app lain.
 - **Alarm**: alarm harian, pengingat cepat, dan jadwal sholat.
-- **Sistem**: CPU, RAM, jaringan, dan disk.
+- **Sistem**: CPU dan suhu chip, RAM, jaringan, dan disk.
 
 Pas notch ketutup, info pentingnya muncul sebentar di kiri-kanan kamera: agenda yang mau mulai, waktu sholat, sisa tugas, dan jumlah chat WhatsApp yang belum dibaca.
 
@@ -43,6 +43,7 @@ Semuanya opsional. Kalau ditolak, cuma fitur itu yang mati.
 | Kalender | Nampilin agenda |
 | Lokasi | Ngitung jadwal sholat. Bisa pilih kota atau dimatiin dari menu bar |
 | Aksesibilitas | Baca jumlah dan nama chat WhatsApp yang belum dibaca |
+| Folder Downloads, Desktop, Dokumen | Nampilin isi folder cepat di Shelf. macOS nanya sekali per folder |
 
 ## Privasi
 
@@ -50,12 +51,14 @@ Semuanya opsional. Kalau ditolak, cuma fitur itu yang mati.
 - Riwayat clipboard disimpan **tanpa enkripsi**, cuma bisa dibaca akun Mac lu, dan nggak ikut Time Machine. Salinan dari pengelola password yang umum dilewati. Riwayatnya bisa dihapus kapan aja dari tombol **Hapus**.
 - Lokasi dibulatkan ke sekitar 1 km sebelum disimpan di pengaturan app, dan cuma dipakai buat ngitung jadwal sholat.
 - Isi pesan WhatsApp nggak pernah ditampilin atau disimpan.
+- Folder cepat cuma baca nama dan tanggal file buat ditampilin. Yang disimpan cuma alamat foldernya.
 - Satu-satunya koneksi internet dari app ini adalah cek koneksi ke `1.1.1.1` (Cloudflare), atau `captive.apple.com` (Apple) kalau yang pertama diblokir. Jalannya sekitar semenit sekali di belakang layar dan tiap beberapa detik pas tab Sistem kebuka. App cuma buka sambungan, nggak ngirim data.
 
 ## Batasannya
 
 - Jadwal sholat dihitung pakai sudut Kemenag (Subuh 20°, Isya 18°), jadi paling pas buat Indonesia. Selisihnya bisa 1–2 menit dari jadwal resmi.
 - Update belum otomatis. Unduh versi baru, lalu timpa yang lama.
+- Suhu chip dibaca lewat jalur macOS yang nggak resmi (sama kayak app monitoring lain) dan cuma di Mac Apple Silicon. Kalau nggak kebaca, angkanya nggak ditampilin.
 
 ## Build dari kode
 

@@ -212,8 +212,7 @@ struct ClipRow: View {
             HStack(spacing: 7) {
                 ZStack {
                     ForEach(Array(urls.prefix(3).enumerated().reversed()), id: \.offset) { i, url in
-                        Image(nsImage: FileIcon.of(url))
-                            .resizable().frame(width: 22, height: 22)
+                        FileIconView(url: url, size: 22)
                             .offset(x: CGFloat(i) * 4, y: CGFloat(-i) * 2)
                     }
                 }

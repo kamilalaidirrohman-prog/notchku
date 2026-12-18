@@ -26,14 +26,59 @@ extension View {
 }
 
 /// Ikon file dari Finder, di-cache (diminta tiap kali baris digambar ulang).
+/// Ikon file dari Finder. Ngambil & ngegambar ikon itu lambat (±beberapa ms per file),
+/// jadi dikerjain di belakang layar dan disimpan udah jadi gambar seukuran tampilannya.
 enum FileIcon {
     private static let cache = NSCache<NSString, NSImage>()
-    static func of(_ url: URL) -> NSImage {
-        let key = url.path as NSString
-        if let i = cache.object(forKey: key) { return i }
-        let i = NSWorkspace.shared.icon(forFile: url.path)
-        cache.setObject(i, forKey: key)
-        return i
+    private static let queue = DispatchQueue(label: "notchku.icons", qos: .userInitiated, attributes: .concurrent)
+
+    private static func key(_ url: URL, _ size: CGFloat) -> NSString { "\(Int(size))|\(url.path)" as NSString }
+
+    static func cached(_ url: URL, size: CGFloat) -> NSImage? { cache.object(forKey: key(url, size)) }
+
+    static func load(_ url: URL, size: CGFloat) async -> NSImage {
+        if let i = cached(url, size: size) { return i }
+        return await withCheckedContinuation { done in
+            queue.async {
+                let icon = NSWorkspace.shared.icon(forFile: url.path)
+                // Digambar sekali ke bitmap 2× di sini, biar thread utama tinggal nempel.
+                let px = Int(size * 2)
+                var rect = CGRect(x: 0, y: 0, width: px, height: px)
+                let image = icon.cgImage(forProposedRect: &rect, context: nil, hints: nil)
+                    .map { NSImage(cgImage: $0, size: NSSize(width: size, height: size)) } ?? icon
+                cache.setObject(image, forKey: key(url, size))
+                done.resume(returning: image)
+            }
+        }
+    }
+}
+
+/// Ikon file yang nongol pelan pas udah siap, tanpa nahan tampilan.
+struct FileIconView: View {
+    let url: URL
+    let size: CGFloat
+    @State private var image: NSImage?
+
+    init(url: URL, size: CGFloat) {
+        self.url = url
+        self.size = size
+        _image = State(initialValue: FileIcon.cached(url, size: size))
+    }
+
+    var body: some View {
+        ZStack {
+            if let image {
+                Image(nsImage: image).resizable().transition(.opacity)
+            } else {
+                RoundedRectangle(cornerRadius: size * 0.18, style: .continuous).fill(Color.white.opacity(0.08))
+            }
+        }
+        .frame(width: size, height: size)
+        .task(id: url) {
+            guard image == nil || FileIcon.cached(url, size: size) == nil else { return }
+            let loaded = await FileIcon.load(url, size: size)
+            withAnimation(.easeOut(duration: 0.15)) { image = loaded }
+        }
     }
 }
 
@@ -74,7 +119,16 @@ enum Ink {
 /// Satu bahasa gerak buat isi notch: masuk melambat, tanpa mantul.
 enum Motion {
     /// Pengaturan macOS › Aksesibilitas › Kurangi Gerakan: semua perubahan langsung jadi, tanpa animasi.
-    static var reduced: Bool {
+    /// Dibaca sekali lalu diperbarui pas setelannya diubah. Sebelumnya ditanya ulang ke sistem
+    /// tiap dipakai, dan itu kepanggil tiap frame animasi (±⅓ kerja thread utama pas buka notch).
+    static var reduced: Bool { _ = watcher; return cached }
+
+    private static var cached = current()
+    private static let watcher: NSObjectProtocol = NSWorkspace.shared.notificationCenter.addObserver(
+        forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main
+    ) { _ in cached = current() }
+
+    private static func current() -> Bool {
         #if DEBUG || NOTCHKU_BENCH
         if ProcessInfo.processInfo.environment["NOTCHKU_REDUCEMOTION"] == "1" { return true }
         #endif

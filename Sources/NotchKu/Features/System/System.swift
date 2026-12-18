@@ -11,6 +11,9 @@ final class SystemStore: ObservableObject {
     @Published private(set) var cpu: Double = 0              // 0...1
     @Published private(set) var topProcess: TopProcess?
     let coreCount = ProcessInfo.processInfo.activeProcessorCount
+    /// Suhu chip (°C); nil kalau sensornya nggak kebaca. Cuma diukur selama halaman Sistem kebuka.
+    @Published private(set) var temperature: Double?
+    private let thermal = ThermalSensors()
 
     // RAM
     @Published private(set) var memUsed: UInt64 = 0
@@ -94,12 +97,26 @@ final class SystemStore: ObservableObject {
         if tickCount % (detailed ? 5 : 30) == 1 || diskTotal == 0 { sampleDisk() }
         if detailed {
             sampleNetwork()
+            if tickCount % 2 == 1 { sampleTemperature() } // tiap ~4 dtk
             if case .top(let top) = processes.sample() { topProcess = top }
             if tickCount % 3 == 0 { probeLatency() }   // tiap ~6 dtk
         } else if tickCount % 6 == 0 {
             probeLatency()                              // tiap ~1 menit, cek internet beneran jalan
         }
         checkAlerts()
+    }
+
+    // MARK: Suhu
+
+    /// Baca ±24 sensor makan ±17 ms, jadi dikerjain di antrean sendiri biar animasi notch nggak kepatah.
+    private let thermalQueue = DispatchQueue(label: "notchku.thermal", qos: .utility)
+
+    private func sampleTemperature() {
+        thermalQueue.async { [weak self] in
+            guard let self else { return }
+            let t = self.thermal.read().map { ($0 * 2).rounded() / 2 } // setengah derajat cukup, nggak kedip
+            DispatchQueue.main.async { if t != self.temperature { self.temperature = t } }
+        }
     }
 
     // MARK: CPU

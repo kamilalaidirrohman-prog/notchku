@@ -21,6 +21,11 @@ final class ShelfStore: ObservableObject {
 
     func remove(_ url: URL) { files.removeAll { $0 == url } }
 
+    /// File di Shelf dipindah ke folder lain: ikutin alamat barunya, urutannya tetap.
+    func relocate(_ old: URL, to new: URL) {
+        if let i = files.firstIndex(of: old) { files[i] = new }
+    }
+
     /// Buang file yang udah dihapus/dipindah di luar NotchKu.
     func pruneMissing() {
         let alive = files.filter { FileManager.default.fileExists(atPath: $0.path) }

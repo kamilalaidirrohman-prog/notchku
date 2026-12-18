@@ -100,16 +100,23 @@ final class NotchModel: ObservableObject {
     /// Kapan ngintip yang sekarang selesai — reaksi pendek nggak boleh motong ngintip yang lebih panjang.
     private var peekUntil = Date.distantPast
 
+    /// Sisa waktu setelah durasi ngintip, buat animasi sayap nutup.
+    static let peekTail = 0.8
+    /// Lama sayap tampil (total, termasuk `peekTail`).
+    static let whatsappSeconds = 2.5
+    static let prayerSoonSeconds = 4.0
+    static let prayerNowSeconds = 10.0
+
     func peek(for seconds: Double) {
         guard !isExpanded else { return }
-        let end = Date().addingTimeInterval(seconds + 0.8)
+        let end = Date().addingTimeInterval(seconds + Self.peekTail)
         if peeking && end <= peekUntil { return }
         peekUntil = end
         peekWork?.cancel()
         if !peeking { withAnimation(Self.openSpring) { peeking = true } }
         let work = DispatchWorkItem { [weak self] in self?.finishPeek() }
         peekWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + seconds + 0.8, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds + Self.peekTail, execute: work)
     }
 
     /// Tutup ngintip sekarang juga (mis. tunda dibatalin, sayap sholat diklik).
@@ -190,6 +197,7 @@ final class NotchModel: ObservableObject {
     let calendar = CalendarStore()
     let todos = TodoStore()
     let shelf = ShelfStore()
+    let folders = FolderStore()
     let clipboard = ClipboardStore()
     let robot = Robot()
     let system = SystemStore()
@@ -266,7 +274,7 @@ final class NotchModel: ObservableObject {
         yieldSnooze()
         if prayer != nil || alert != nil { pendingWhatsApp = count; return } // nunggu sayap yang lagi tampil
         withAnimation(Self.openSpring) { whatsapp = count; todoPeek = false; eventIcon = nil }
-        peek(for: 4)
+        peek(for: Self.whatsappSeconds - Self.peekTail)
     }
 
     /// Kursor masuk/keluar sayap WhatsApp. Selama di atasnya, sayap nggak hilang.
@@ -353,9 +361,9 @@ final class NotchModel: ObservableObject {
     private var pendingWhatsApp: Int?
     private var pendingAlert: SystemAlert?
 
-    /// 10 menit sebelum: ngintip sebentar. Masuk waktu: ±1 menit, atau sampai diklik.
+    /// 10 menit sebelum: ngintip sebentar. Masuk waktu: 10 detik, atau sampai diklik.
     private func showPrayer(_ p: PrayerTimes.Prayer, _ stage: PrayerReminder.Stage) {
-        let seconds: Double = stage == .now ? 60 : 6
+        let seconds = (stage == .now ? Self.prayerNowSeconds : Self.prayerSoonSeconds) - Self.peekTail
         withAnimation(Self.openSpring) {
             prayer = PrayerPeek(name: p.name, time: p.time, now: stage == .now)
             alert = nil; whatsapp = nil; todoPeek = false; eventIcon = nil

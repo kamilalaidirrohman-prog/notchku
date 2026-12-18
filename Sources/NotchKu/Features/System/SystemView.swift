@@ -17,14 +17,18 @@ struct SystemPage: View {
     private var cpuCard: some View {
         let (label, tint): (String, Color) = system.cpu >= 0.85 ? ("berat", bad) : system.cpu >= 0.6 ? ("sibuk", warn) : ("santai", good)
         return SysCard(title: "CPU", status: label, tint: tint) {
-            BigNumber("\(Int((system.cpu * 100).rounded()))%", unit: "terpakai")
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                BigNumber("\(Int((system.cpu * 100).rounded()))%", unit: "terpakai")
+                Spacer(minLength: 4)
+                if let t = system.temperature { ChipTemperature(celsius: t) }
+            }
         } resting: {
             Meter(value: system.cpu, tint: tint)
         } detail: {
             Text(system.topProcess.map { "\($0.name) \(Int($0.percent.rounded()))% · \(system.coreCount) core" } ?? "\(system.coreCount) core")
                 .truncationMode(.middle)
         }
-        .help("Proses yang paling banyak pakai CPU dihitung per core, kayak Activity Monitor. \"(sistem)\" = layanan bawaan macOS.")
+        .help("Proses yang paling banyak pakai CPU dihitung per core, kayak Activity Monitor. \"(sistem)\" = layanan bawaan macOS. Suhu = bagian chip yang paling panas.")
     }
 
     // Warnanya ikut tekanan memori dari macOS, bukan angka terpakainya.
@@ -136,6 +140,25 @@ private struct SysCard<Value: View, Resting: View, Detail: View>: View {
         #if DEBUG
         .onAppear { if ProcessInfo.processInfo.environment["NOTCHKU_SYSDETAIL"] == "1" { hovering = true } }
         #endif
+    }
+}
+
+/// Suhu chip di kanan persen CPU. Warnanya ikut panasnya: hijau adem, oranye hangat, merah panas.
+private struct ChipTemperature: View {
+    let celsius: Double
+
+    var body: some View {
+        let (tint, word): (Color, String) = celsius >= 90 ? (bad, "panas") : celsius >= 70 ? (warn, "hangat") : (good, "adem")
+        HStack(spacing: 2) {
+            Image(systemName: "thermometer.medium").font(.system(size: 11, weight: .semibold))
+            Text("\(Int(celsius.rounded()))°C")
+                .font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                .contentTransition(.numericText())
+        }
+        .foregroundStyle(tint)
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Suhu chip \(Int(celsius.rounded())) derajat, \(word)")
     }
 }
 

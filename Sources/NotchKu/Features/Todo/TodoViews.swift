@@ -130,7 +130,7 @@ struct WeekStrip: View {
             .clipped()
             chevron("chevron.right", by: 7)
         }
-        .frame(height: 28)
+        .frame(height: DayChip.height)
     }
 
     private func chevron(_ name: String, by days: Int) -> some View {
@@ -143,7 +143,7 @@ struct WeekStrip: View {
             Image(systemName: name)
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(Ink.secondary)
-                .frame(width: 18, height: 28)
+                .frame(width: 18, height: DayChip.height)
         }
         .buttonStyle(NotchButtonStyle())
         .help(days > 0 ? "Minggu depan" : "Minggu lalu")
@@ -151,7 +151,9 @@ struct WeekStrip: View {
     }
 }
 
+/// Satu hari di baris minggu: nama hari kecil di atas, tanggal di bawah (kayak kalender iPhone).
 struct DayChip: View {
+    static let height: CGFloat = 36
     let day: Date
     let selected: Bool
     let hasTasks: Bool
@@ -162,18 +164,18 @@ struct DayChip: View {
     var body: some View {
         let isToday = Calendar.current.isDateInToday(day)
         Button(action: action) {
-            HStack(spacing: 2) {
+            VStack(spacing: 0) {
                 Text(day.formatted(.dateTime.weekday(.abbreviated).locale(idLocale)))
-                    .foregroundStyle(selected ? Color.black.opacity(0.65) : isToday ? accent : Ink.tertiary)
+                    .font(.system(size: 9.5, weight: .medium))
+                    .foregroundStyle(selected ? Color.black.opacity(0.6) : isToday ? accent : Ink.tertiary)
                 Text(day.formatted(.dateTime.day()))
-                    .fontWeight(.semibold)
+                    .font(.system(size: 13.5, weight: .semibold)).monospacedDigit()
                     .foregroundStyle(selected ? Color.black : isToday ? accent : .white)
             }
-            .font(.system(size: 10))
             .lineLimit(1)
-            .minimumScaleFactor(0.9)
+            .padding(.bottom, 3)
             .frame(maxWidth: .infinity)
-            .frame(height: 28)
+            .frame(height: Self.height)
             // Titik = masih ada tugas di hari itu.
             .overlay(alignment: .bottom) {
                 Circle()
@@ -195,6 +197,7 @@ struct DayChip: View {
         }
         .buttonStyle(.plain)
         .onHover { h in withAnimation(Motion.hover) { hovering = h } }
+        .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(idLocale)))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityValue(hasTasks ? "Masih ada tugas" : "")
     }

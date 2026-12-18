@@ -98,7 +98,14 @@ extension AppDelegate {
         // NOTCHKU_BENCH=1 → ukur buka/tutup, NOTCHKU_BENCH=swipe → ukur geser halaman.
         if let kind = env["NOTCHKU_BENCH"] {
             if kind == "swipe" { openNotch() }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { kind == "swipe" ? self.runSwipeBench() : self.runOpenBench() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                switch kind {
+                case "swipe": self.runSwipeBench()
+                case "hitch": self.runHitchBench()
+                case "swipehitch": self.runSwipeHitchBench()
+                default: self.runOpenBench()
+                }
+            }
         }
         if let a = env["NOTCHKU_ALERT"] {
             let alert: SystemAlert = a == "cpu" ? .cpuHigh(96) : a == "ram" ? .memoryFull : a == "online" ? .backOnline
@@ -153,6 +160,46 @@ extension AppDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.016) { self.runSwipeBench(step: step + 1, start: start) }
     }
 
+    /// Frame telat selama 20× buka (1 dtk) + tutup: frame yang datang >1,5× jadwal layar = patah kelihatan.
+    func runHitchBench() {
+        let probe = HitchProbe()
+        guard let view = panel.contentView else { return }
+        let link = view.displayLink(target: probe, selector: #selector(HitchProbe.tick(_:)))
+        link.add(to: .main, forMode: .common)
+        func cycle(_ round: Int) {
+            if round == 20 {
+                link.invalidate()
+                print(probe.report()); fflush(stdout); exit(0)
+            }
+            probe.mark = CACurrentMediaTime()
+            model.expand(); panel.ignoresMouseEvents = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                self.model.collapse()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { cycle(round + 1) }
+            }
+        }
+        cycle(0)
+    }
+
+    /// Frame telat selama geser halaman bolak-balik ikut jadwal layar (pakai jari: 6 kali, 0,5 dtk per arah).
+    func runSwipeHitchBench() {
+        let probe = HitchProbe()
+        guard let view = panel.contentView else { return }
+        var step = 0
+        let total = 6 * 60
+        let driver = SwipeDriver { [weak self] in
+            guard let self else { return }
+            let phase = Double(step % 60) / 60
+            self.model.swipe.offset = -CGFloat(sin(phase * .pi)) * 240
+            step += 1
+            if step == total { print(probe.report()); fflush(stdout); exit(0) }
+        }
+        for target in [probe as NSObject, driver] {
+            let sel = target === probe ? #selector(HitchProbe.tick(_:)) : #selector(SwipeDriver.tick(_:))
+            view.displayLink(target: target, selector: sel).add(to: .main, forMode: .common)
+        }
+    }
+
     private func finishBench(_ name: String, _ ms: Double) -> Never {
         print(String(format: "BENCH %@ CPU: %.2f ms", name, ms))
         fflush(stdout)
@@ -202,6 +249,38 @@ extension NSImage {
     func pngData() -> Data? {
         guard let tiff = tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) else { return nil }
         return rep.representation(using: .png, properties: [:])
+    }
+}
+final class SwipeDriver: NSObject {
+    let step: () -> Void
+    init(_ step: @escaping () -> Void) { self.step = step }
+    @objc func tick(_ link: CADisplayLink) { step() }
+}
+
+final class HitchProbe: NSObject {
+    private var last: CFTimeInterval?
+    private var frames = 0, late = 0
+    private var worst: CFTimeInterval = 0
+    private var interval: CFTimeInterval = 1.0 / 120
+    /// Waktu notch terakhir dibuka; frame telat dicatat relatif ke sini (ms).
+    var mark: CFTimeInterval = 0
+    private var lateAt: [Int] = []
+
+    @objc func tick(_ link: CADisplayLink) {
+        interval = link.targetTimestamp - link.timestamp
+        if let last {
+            let gap = link.timestamp - last
+            frames += 1
+            if gap > interval * 1.5 { late += 1; lateAt.append(Int((last - mark) * 1000)) }
+            worst = max(worst, gap)
+        }
+        last = link.timestamp
+    }
+
+    func report() -> String {
+        String(format: "BENCH hitch: %d dari %d frame telat (%.1f%%), jeda terburuk %.1f ms, jadwal %.1f ms",
+               late, frames, Double(late) / Double(max(frames, 1)) * 100, worst * 1000, interval * 1000)
+            + (lateAt.isEmpty ? "" : " · telat di ms ke: " + lateAt.map(String.init).joined(separator: ","))
     }
 }
 #endif

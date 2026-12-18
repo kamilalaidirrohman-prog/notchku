@@ -8,6 +8,11 @@ enum Storage {
         // Tes otomatis pakai folder sementara, biar data asli nggak kesentuh.
         if let override = ProcessInfo.processInfo.environment["NOTCHKU_DATA_DIR"] {
             d = URL(fileURLWithPath: override, isDirectory: true)
+        } else if isRunningTests {
+            // Jaring pengaman: tes yang nyentuh data sebelum folder tesnya disiapin tetap nggak
+            // boleh nulis ke data asli (pernah kejadian: daftar Shelf asli ketimpa).
+            d = FileManager.default.temporaryDirectory
+                .appendingPathComponent("NotchKuTests-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
         }
         #endif
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
@@ -23,6 +28,14 @@ enum Storage {
         }
         return d
     }()
+
+    #if DEBUG || NOTCHKU_BENCH
+    /// Lagi dijalanin `swift test` (bundle .xctest), bukan app beneran.
+    static var isRunningTests: Bool {
+        NSClassFromString("XCTestCase") != nil
+            || ProcessInfo.processInfo.arguments.contains { $0.hasSuffix(".xctest") || $0.contains(".xctest/") }
+    }
+    #endif
 
     /// Semua tulis-ke-disk jalan di antrean sendiri, jadi UI nggak pernah nunggu disk.
     private static let queue = DispatchQueue(label: "notchku.storage", qos: .utility)

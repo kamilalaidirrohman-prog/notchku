@@ -41,6 +41,7 @@ final class WhatsAppWatcher {
     }
 
     private var timer: Timer?
+    /// Ikon WhatsApp di Dock. Cuma disentuh dari `queue`, karena nanya ke Dock bisa nunggu.
     private var dockItem: AXUIElement?
     private var observers: [NSObjectProtocol] = []
 
@@ -63,7 +64,7 @@ final class WhatsAppWatcher {
     private func setRunning(_ running: Bool) {
         timer?.invalidate()
         timer = running ? .every(10, tolerance: 3) { [weak self] _ in self?.poll() } : nil
-        if !running { unread = 0; dockItem = nil }
+        if !running { unread = 0; queue.async { self.dockItem = nil } }
     }
 
     var hasPermission: Bool { AXIsProcessTrusted() }
@@ -74,9 +75,18 @@ final class WhatsAppWatcher {
         _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
 
+    /// Baca angka merah di Dock di belakang layar (nanya ke Dock bisa nunggu sampai 0,3 dtk;
+    /// kalau di thread utama, animasi notch yang lagi jalan bisa patah).
     private func poll() {
-        guard AXIsProcessTrusted() else { unread = 0; dockItem = nil; return }
-        let n = Self.count(fromBadge: badgeLabel())
+        guard AXIsProcessTrusted() else { unread = 0; queue.async { self.dockItem = nil }; return }
+        queue.async { [weak self] in
+            guard let self else { return }
+            let n = Self.count(fromBadge: self.badgeLabel())
+            DispatchQueue.main.async { self.apply(n) }
+        }
+    }
+
+    private func apply(_ n: Int) {
         if n > unread {
             record(added: n - unread)
             onNew?(n)

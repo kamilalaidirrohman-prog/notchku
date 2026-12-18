@@ -6,6 +6,11 @@ import Testing
 struct StorageTests {
     init() { _ = TestEnv.dataDir }
 
+    @Test func jaringPengamanTesAktif() {
+        // Kalaupun ada tes yang nyentuh data sebelum folder tesnya disiapin, tetap nggak ke data asli.
+        #expect(Storage.isRunningTests)
+    }
+
     @Test func pakaiFolderTesBukanDataAsli() {
         #expect(Storage.dir.path == TestEnv.dataDir.path)
         #expect(!Storage.dir.path.contains("Application Support"))

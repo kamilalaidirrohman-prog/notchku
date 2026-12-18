@@ -117,8 +117,20 @@ private struct Pager: View {
         .padding(.bottom, 12)
         // Pindah halaman: semua halaman yang dilewati animasi ikut digambar.
         .onChange(of: model.page) { old, new in shown.formUnion(min(old, new)...max(old, new)) }
-        // Notch nutup: lepas halaman lain, sisain yang aktif aja biar yang disembunyiin tetap ringan.
-        .onChange(of: notchVisible) { _, visible in if !visible { shown = [] } }
+        // Dua-duanya nunggu layar diam, biar kerja berat nggak nabrak animasi:
+        // - kebuka: abis animasi buka (0,34 dtk) & loncatan robot (±0,5 dtk), siapin halaman sebelah.
+        //   Sebelumnya dibangun pas geseran pertama, dan itu bikin patahan ±45 ms (3 frame hilang).
+        // - ketutup: abis animasi tutup (0,26 dtk), lepas halaman lain biar yang ngumpet tetap ringan.
+        //   Sebelumnya dilepas pas animasi tutup baru mulai, dan bikin patahan yang sama.
+        .task(id: notchVisible) {
+            let wait: Duration = notchVisible ? .milliseconds(600) : .milliseconds(400)
+            guard (try? await Task.sleep(for: wait)) != nil else { return }
+            if notchVisible {
+                shown.formUnion([model.page - 1, model.page + 1].filter { (0..<NotchModel.pageCount).contains($0) })
+            } else {
+                shown = []
+            }
+        }
         // Mulai geser: siapin tetangga biar tetap kelihatan pas mantul balik.
         .onChange(of: swipe.offset != 0) { _, dragging in
             if dragging { shown.formUnion([model.page - 1, model.page + 1].filter { (0..<NotchModel.pageCount).contains($0) }) }
