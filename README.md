@@ -11,7 +11,7 @@ Notch MacBook yang kepake: agenda, tugas, clipboard, file, alarm, dan jadwal sho
 ## Isinya
 
 - **Hari ini**: agenda dari Kalender Mac, daftar tugas per hari, dan 50 salinan clipboard terakhir.
-- **Shelf**: seret file ke notch buat ditaruh sebentar, lalu kompres atau ubah format gambar, gabung PDF, atau kirim lewat AirDrop. Di sebelahnya ada folder cepat (Downloads, Desktop, atau sampai 4 folder pilihan lu): file terbaru di atas, bisa dicari, diklik buat buka, atau diseret ke app lain.
+- **Shelf**: seret file ke notch buat ditaruh sebentar, lalu kompres atau ubah format gambar, gabung PDF, atau kirim lewat AirDrop. Di sebelahnya ada folder cepat (Downloads, Desktop, atau sampai 4 folder pilihan lu): file terbaru di atas, bisa dicari, diklik buat buka, atau diseret ke app lain. File yang diseret ke salah satu folder itu dipindah ke sana kayak di Finder (beda disk disalin, tahan ⌥ buat nyalin).
 - **Alarm**: alarm harian, pengingat cepat, dan jadwal sholat.
 - **Sistem**: CPU dan suhu chip, RAM, jaringan, dan disk.
 
@@ -51,7 +51,7 @@ Semuanya opsional. Kalau ditolak, cuma fitur itu yang mati.
 - Riwayat clipboard disimpan **tanpa enkripsi**, cuma bisa dibaca akun Mac lu, dan nggak ikut Time Machine. Salinan dari pengelola password yang umum dilewati. Riwayatnya bisa dihapus kapan aja dari tombol **Hapus**.
 - Lokasi dibulatkan ke sekitar 1 km sebelum disimpan di pengaturan app, dan cuma dipakai buat ngitung jadwal sholat.
 - Isi pesan WhatsApp nggak pernah ditampilin atau disimpan.
-- Folder cepat cuma baca nama dan tanggal file buat ditampilin. Yang disimpan cuma alamat foldernya.
+- Folder cepat baca nama dan tanggal file buat ditampilin. Isi folder cuma berubah kalau lu sendiri nyeret file ke situ. Yang disimpan cuma alamat foldernya.
 - Satu-satunya koneksi internet dari app ini adalah cek koneksi ke `1.1.1.1` (Cloudflare), atau `captive.apple.com` (Apple) kalau yang pertama diblokir. Jalannya sekitar semenit sekali di belakang layar dan tiap beberapa detik pas tab Sistem kebuka. App cuma buka sambungan, nggak ngirim data.
 
 ## Batasannya
