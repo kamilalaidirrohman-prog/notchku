@@ -236,12 +236,15 @@ extension CalendarStore {
             let e = EKEvent(eventStore: store), c = EKCalendar(for: .event, eventStore: store)
             c.cgColor = color.cgColor
             e.calendar = c; e.title = title
-            e.startDate = .now.addingTimeInterval(from * 60); e.endDate = .now.addingTimeInterval(to * 60)
+            // Dibulatkan ke setengah jam biar jamnya wajar di tangkapan layar.
+            let half = (Date.now.timeIntervalSince1970 / 1800).rounded(.down) * 1800
+            e.startDate = Date(timeIntervalSince1970: half + from * 60); e.endDate = Date(timeIntervalSince1970: half + to * 60)
             return e
         }
+        showingSample = true
         status = .fullAccess
-        events = [make("Udah lewat", -90, -10, .systemRed), make("Kelas kalkulus", -20, 80, .systemGreen),
-                  make("Rapat tim sama dosen pembimbing", 120, 180, .systemOrange)]
+        events = [make("Udah lewat", -90, -10, .systemRed), make("Belajar kelompok", -30, 60, .systemGreen),
+                  make("Nonton bola", 90, 150, .systemOrange)]
     }
 }
 

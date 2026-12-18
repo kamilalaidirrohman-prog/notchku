@@ -83,4 +83,15 @@ struct PrayerReminderTests {
         #expect(PrayerReminder.nextFire(in: prayers, now: t0 - 300) == t0)
         #expect(PrayerReminder.nextFire(in: prayers, now: t0 + 1) == t0 + 3 * 3600 - 600)
     }
+
+    @Test func habisIsyaSubuhPakaiJamBesok() {
+        let isya = Date(timeIntervalSince1970: 1_000_000)
+        let today: [PrayerTimes.Prayer] = [.init(name: "Subuh", time: isya - 15 * 3600), .init(name: "Isya", time: isya)]
+        let besok = PrayerTimes.Prayer(name: "Subuh", time: isya + 9 * 3600)
+        let rows = PrayerStyle.rows(today, next: besok)
+        #expect(rows.map(\.name) == ["Subuh", "Isya"])
+        #expect(rows[0].time == besok.time)
+        #expect(prayerCountdown(to: rows[0].time, from: isya + 3600) == "8j")
+        #expect(PrayerStyle.rows(today, next: nil) == today)
+    }
 }

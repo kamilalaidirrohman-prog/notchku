@@ -7,6 +7,10 @@ final class CalendarStore: ObservableObject {
     let store = EKEventStore()
     @Published var events: [EKEvent] = []
     @Published var status: EKAuthorizationStatus = EKEventStore.authorizationStatus(for: .event)
+    #if DEBUG || NOTCHKU_BENCH
+    /// Agenda contoh lagi dipakai: jangan ditimpa status izin yang asli.
+    var showingSample = false
+    #endif
     private var day = Calendar.current.startOfDay(for: .now)
 
     init() {
@@ -39,6 +43,9 @@ final class CalendarStore: ObservableObject {
     /// Baca agenda di belakang layar. Kalau hari yang sama baru dibaca < 60 dtk lalu dan nggak ada
     /// perubahan dari Kalender, dilewati — jadi buka notch nggak pernah nunggu EventKit.
     func reload(for day: Date, force: Bool = false) {
+        #if DEBUG || NOTCHKU_BENCH
+        if showingSample { return }
+        #endif
         let target = Calendar.current.startOfDay(for: day)
         self.day = target
         let s = EKEventStore.authorizationStatus(for: .event)

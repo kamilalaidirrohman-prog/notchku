@@ -26,6 +26,12 @@ enum PrayerStyle {
         isNext ? prayerTint : passed ? Ink.tertiary : .white
     }
 
+    /// Jadwal buat ditampilin. Habis Isya, yang berikutnya itu Subuh besok: barisnya pakai jam besok,
+    /// bukan Subuh tadi pagi (dulu hitung mundurnya jadi "0m lagi" sampai tengah malam).
+    static func rows(_ list: [PrayerTimes.Prayer], next: PrayerTimes.Prayer?) -> [PrayerTimes.Prayer] {
+        list.map { p in if let next, next.name == p.name { next } else { p } }
+    }
+
     static func clock(_ d: Date) -> String { d.formatted(.dateTime.hour().minute().locale(idLocale)) }
 }
 
@@ -144,12 +150,12 @@ struct PrayerStrip: View {
 
     var body: some View {
         TimelineView(liveSchedule(every: 60, visible: notchVisible)) { ctx in
-            let next = model.prayers.next(after: ctx.date)?.name
+            let next = model.prayers.next(after: ctx.date)
             VStack(alignment: .leading, spacing: 8) {
                 SectionHeader(title: "Jadwal sholat") { Text(model.prayerLocation.placeName ?? "") }
                 HStack(spacing: 0) {
-                    ForEach(model.cardPrayers) { p in
-                        let isNext = p.name == next
+                    ForEach(PrayerStyle.rows(model.cardPrayers, next: next)) { p in
+                        let isNext = p.name == next?.name
                         VStack(spacing: 4) {
                             Image(systemName: PrayerStyle.icon(p.name)).font(.system(size: 13))
                             Text(p.name).font(.system(size: 12, weight: isNext ? .semibold : .regular))
@@ -177,8 +183,8 @@ struct PrayerList: View {
 
     var body: some View {
         TimelineView(liveSchedule(every: 60, visible: notchVisible)) { ctx in
-            let list = model.cardPrayers
-            let next = model.prayers.next(after: ctx.date)?.name
+            let next = model.prayers.next(after: ctx.date)
+            let list = PrayerStyle.rows(model.cardPrayers, next: next)
             VStack(spacing: 4) {
                 SectionHeader(title: "Jadwal sholat") { Text(model.prayerLocation.placeName ?? "") }
                     .padding(.horizontal, 8)
@@ -187,7 +193,7 @@ struct PrayerList: View {
                           : "Lokasinya belum diketahui.\nPilih kota dari ikon NotchKu di menu bar.")
                 } else {
                     ForEach(list) { p in
-                        let isNext = p.name == next
+                        let isNext = p.name == next?.name
                         HStack(spacing: 6) {
                             Text(p.name)
                             if isNext {

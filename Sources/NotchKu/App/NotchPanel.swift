@@ -11,4 +11,11 @@ final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
 final class NotchPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    /// Isi daftar yang bisa digulir nolak klik pertama selama panel belum jadi jendela kunci, jadi tugas
+    /// yang langsung diklik habis notch kebuka nggak kecentang. Jadiin jendela kunci dulu, baru kliknya diterusin.
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, !isKeyWindow { makeKey() }
+        super.sendEvent(event)
+    }
 }
